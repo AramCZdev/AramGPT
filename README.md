@@ -83,3 +83,4 @@ This needs a server, so plain GitHub Pages will not work anymore. Deploy the fol
 - `.env.example`, `.gitignore`, `favicon.svg` (new AramGPT icon, used in the tab and throughout the UI)
 
 Made by [AramCZ](https://github.com/AramCZdev).
+
