@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="AramGPT-Discord — a chaotic, privacy-aware AI bot for Discord, powered by Groq.">
+  <title>AramGPT-Discord</title>
+  <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="favicon.svg?v=3">
+  <link rel="stylesheet" href="discord.css?v=2">
+</head>
+
+<body>
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="favicon.svg?v=3" alt=""></span>
+      <span>AramGPT</span>
+    </a>
+    <nav aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#commands">Commands</a>
+      <a href="#public-servers">Public Servers</a>
+      <a href="#privacy">Privacy</a>
+      <a class="nav-cta" href="#public-servers">View servers</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> Discord edition · Powered by Groq</p>
+        <h1>AramGPT<br><span>for Discord</span></h1>
+        <p class="lede">
+          The original chaotic AI bot. Ping it in a channel, get a fast answer.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#public-servers">
+            View public servers
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" /></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/AramCZdev/AramGPT-Discord" target="_blank" rel="noopener noreferrer">
+            View source
+          </a>
+        </div>
+        <p class="hero-note">See where the bot is live, or scroll down for how to get your own copy.</p>
+      </div>
+
+      <div class="hero-visual" aria-label="Example Discord conversation">
+        <div class="chat-window">
+          <div class="chat-head">
+            <span class="chat-title"># bots</span>
+            <span class="chat-hint">AramGPT is online</span>
+          </div>
+          <div class="chat-body">
+            <div class="chat-line">
+              <span class="avatar user-avatar">A</span>
+              <div><strong>AramCZ</strong><p>@AramGPT What's 1+1? Be honest.</p></div>
+            </div>
+            <div class="chat-line bot-line">
+              <span class="avatar"><img src="favicon.svg?v=3" alt=""></span>
+              <div><strong>AramGPT <em>BOT</em></strong><p>2. Obviously. Try something harder, chief.</p></div>
+            </div>
+            <div class="chat-line bot-line typing-line">
+              <span class="avatar"><img src="favicon.svg?v=3" alt=""></span>
+              <div><strong>AramGPT <em>BOT</em></strong><p><span class="typing-dots"><i></i><i></i><i></i></span></p></div>
+            </div>
+          </div>
+          <div class="chat-input">Message #bots</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <p class="eyebrow">What it does</p>
+        <h2>All chaos, no server babysitting.</h2>
+        <p>Runs on Cloudflare Workers with a Durable Object gateway, so it stays online by itself.</p>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <span class="card-icon">@</span>
+          <h3>Just ping it</h3>
+          <p>Mention <code>@AramGPT</code> in any channel it can see. It replies in the same channel with short, punchy answers.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon">⚡</span>
+          <h3>Fast by default</h3>
+          <p>Inference comes from Groq's <code>gpt-oss-120b</code> model. Quick replies, no daily request quota.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon">🛡</span>
+          <h3>Privacy-aware</h3>
+          <p>Only the last few messages are kept for context. Slash commands let you read the policy or wipe your history.</p>
+        </article>
+        <article class="card">
+          <span class="card-icon">∞</span>
+          <h3>Stays online</h3>
+          <p>A Durable Object keeps the gateway alive, and a cron job revives it if Discord drops the connection.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="commands">
+      <div class="section-head">
+        <p class="eyebrow">How to use it</p>
+        <h2>Two ways to talk to the bot.</h2>
+        <p>Slash commands may take up to an hour to show up globally after registration.</p>
+      </div>
+      <div class="command-list">
+        <div class="command-row">
+          <code>@AramGPT &lt;question&gt;</code>
+          <span>Ask anything. Example: <code>@AramGPT What's 1+1?</code></span>
+        </div>
+        <div class="command-row">
+          <code>/clearmemory</code>
+          <span>Delete your conversation history in the current channel.</span>
+        </div>
+        <div class="command-row">
+          <code>/aiprivacypolicy</code>
+          <span>Show the bot's full privacy policy. <code>/privacy</code> works too.</span>
+        </div>
+      </div>
+      <p class="cooldown-note">There is a 5-second cooldown between requests to keep things tidy.</p>
+    </section>
+
+    <section class="section" id="public-servers">
+      <div class="section-head">
+        <p class="eyebrow">Where it's live</p>
+        <h2>Public Servers</h2>
+        <p>Every known public server with AramGPT. Join one and ping the bot in a channel it can see.</p>
+      </div>
+      <div class="server-list">
+        <article class="server-card">
+          <span class="server-icon">AC</span>
+          <div class="server-info">
+            <h3>AramCZ's Basement</h3>
+            <p>The original home of AramGPT. Game dev talk, Linux opinions, and chaotic bot pings.</p>
+          </div>
+          <a class="btn btn-primary" href="https://discord.gg/x8m4NjEaSs" target="_blank" rel="noopener noreferrer">
+            Join server
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9" /></svg>
+          </a>
+        </article>
+        <!-- Add more public server cards here. -->
+      </div>
+      <p class="server-note">Know another public server with AramGPT? <a href="mailto:aramcz@protonmail.com">Tell AramCZ</a> and it can be added here.</p>
+    </section>
+
+    <section class="section split" id="where">
+      <article class="panel">
+        <p class="eyebrow">Where to find it</p>
+        <h2>See where it's live.</h2>
+        <p>Check the <strong>Public Servers</strong> section for every server known to have AramGPT.</p>
+        <a class="btn btn-primary" href="#public-servers">View public servers</a>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Want it on your server?</p>
+        <h2>Want your own copy?</h2>
+        <p>The public bot isn't added to other servers. If you run a public server and want AramGPT, contact AramCZ — or host it yourself for free.</p>
+        <div class="panel-actions">
+          <a class="btn btn-ghost" href="mailto:aramcz@protonmail.com">Contact AramCZ</a>
+          <a class="btn btn-ghost" href="https://github.com/AramCZdev/AramGPT-Discord" target="_blank" rel="noopener noreferrer">Self-host on GitHub</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="section privacy" id="privacy">
+      <div class="section-head">
+        <p class="eyebrow">Privacy, briefly</p>
+        <h2>No creator-side data collection.</h2>
+        <p>The bot owner does not read or keep what you send. Short context lives in Cloudflare Durable Objects; Groq processes each request under its own policy.</p>
+      </div>
+      <div class="privacy-links">
+        <a href="https://github.com/AramCZdev/AramGPT-Discord#readme" target="_blank" rel="noopener noreferrer">Full README</a>
+        <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Groq Privacy Policy</a>
+        <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="favicon.svg?v=3" alt=""></span>
+      <span>AramGPT</span>
+    </a>
+    <p>Made by <a href="https://aramcz.is-a.dev" target="_blank" rel="noopener noreferrer">AramCZ</a> · <a href="index.html">Try the web chat</a></p>
+  </footer>
+</body>
+
+</html>

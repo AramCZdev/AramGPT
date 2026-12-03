@@ -3,12 +3,214 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Come back soon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="AramGPT">
+  <title>AramGPT</title>
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="favicon.svg?v=2">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 
 <body>
-  <h1>Come back soon</h1>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Chat history">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="favicon.svg" alt="">
+          </span>
+          <span class="brand-name">AramGPT</span>
+        </div>
+        <button class="icon-btn only-mobile" id="closeSidebar" type="button" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <button class="new-chat" id="newChatBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        <span>New chat</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="chatSearch" type="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      </div>
+
+      <nav class="chat-list" id="chatList"></nav>
+
+      <div class="sidebar-foot">
+        <button class="settings-btn" id="settingsBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z" /><path d="M19.4 15a1.7 1.7 0 00.34 1.88l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.88-.34 1.7 1.7 0 00-1 1.56V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1.11-1.56 1.7 1.7 0 00-1.88.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.7 1.7 0 004.6 15a1.7 1.7 0 00-1.56-1H3a2 2 0 110-4h.09A1.7 1.7 0 004.6 9a1.7 1.7 0 00-.34-1.88l-.06-.06a2 2 0 112.83-2.83l.06.06A1.7 1.7 0 009 4.6a1.7 1.7 0 001-1.56V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.56 1.7 1.7 0 001.88-.34l.06-.06a2 2 0 112.83 2.83l-.06.06A1.7 1.7 0 0019.4 9v.09a1.7 1.7 0 001.56 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z" /></svg>
+          <span>Settings</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+        </button>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="openSidebar" type="button" aria-label="Open sidebar">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <h1 class="topbar-title" id="currentTitle">New chat</h1>
+        <span class="topbar-badge">Powered by Groq</span>
+      </header>
+
+      <div class="thread" id="thread">
+        <div class="thread-inner" id="threadInner"></div>
+      </div>
+
+      <div class="composer-area">
+        <div class="composer-inner">
+          <div class="command-menu" id="commandMenu" role="listbox" aria-label="Chat commands" hidden></div>
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" placeholder="Message AramGPT…" aria-label="Message AramGPT" aria-autocomplete="list" aria-controls="commandMenu"></textarea>
+            <div class="composer-row">
+              <div class="model-select" id="modelSelect">
+                <button class="model-trigger" id="modelTrigger" type="button" aria-haspopup="listbox"
+                  aria-expanded="false" aria-controls="modelMenu">
+                  <img class="model-icon" src="favicon.svg" alt="" aria-hidden="true">
+                  <span id="modelLabel">Automatic</span>
+                  <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+
+                <div class="model-menu" id="modelMenu" role="listbox" hidden>
+                  <button class="model-option active" type="button" role="option" aria-selected="true" data-model="automatic">
+                    <span><strong>Automatic</strong><small>Fast default, falls back if busy</small></span>
+                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                  </button>
+                  <button class="model-option" type="button" role="option" aria-selected="false" data-model="gpt-oss-120b">
+                    <span><strong>gpt-oss-120b</strong><small>Best all-round answers</small></span>
+                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                  </button>
+                  <button class="model-option" type="button" role="option" aria-selected="false" data-model="gpt-oss-20b">
+                    <span><strong>gpt-oss-20b</strong><small>Fastest, great for quick chats</small></span>
+                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                  </button>
+                  <button class="model-option" type="button" role="option" aria-selected="false" data-model="qwen3.8-27b">
+                    <span><strong>qwen3.8-27b</strong><small>Strong reasoning, preview model</small></span>
+                    <svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="composer-right">
+                <span class="composer-hint" id="composerHint">Chats stay in this browser</span>
+                <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message">
+                  <svg class="send-icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+                  <svg class="stop-icon" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" /></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+          <p class="disclaimer">AramGPT can make mistakes, and has opinions. Check important info. <span class="command-tip">Type <code>/</code> for commands.</span></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close="settings"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="settingsTitle">Settings</h2>
+        </div>
+        <button class="icon-btn modal-close" id="closeSettings" type="button" aria-label="Close settings">
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <label class="setting-field" for="settingModel">
+        <span>Default model</span>
+        <select id="settingModel">
+          <option value="automatic">Automatic</option>
+          <option value="gpt-oss-120b">gpt-oss-120b</option>
+          <option value="gpt-oss-20b">gpt-oss-20b</option>
+          <option value="qwen3.8-27b">qwen3.8-27b</option>
+        </select>
+        <small>Also changes the model shown in the composer.</small>
+      </label>
+
+      <label class="setting-toggle" for="settingEnter">
+        <span><strong>Send with Enter</strong><small>Off: Enter makes a new line, Ctrl/⌘ + Enter sends</small></span>
+        <input id="settingEnter" type="checkbox" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
+      <label class="setting-toggle" for="settingStream">
+        <span><strong>Stream replies</strong><small>Show words as they arrive instead of all at once</small></span>
+        <input id="settingStream" type="checkbox" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+
+      <div class="settings-actions">
+        <button class="ghost-btn" id="privacyBtn" type="button">Privacy policy</button>
+        <button class="ghost-btn" id="exportBtn" type="button">Export chats</button>
+        <button class="ghost-btn danger" id="clearBtn" type="button">Clear all chats</button>
+      </div>
+
+      <p class="discord-note">
+        AramGPT-Discord: <a href="discord.html">visit the website</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="modal privacy-modal" id="privacyOverlay" hidden>
+    <div class="modal-backdrop" data-close="privacy"></div>
+    <div class="modal-card privacy-card" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <div class="modal-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><img src="favicon.svg" alt=""></span>
+          <span class="brand-name">AramGPT</span>
+        </div>
+        <button class="icon-btn modal-close" id="privacyClose" type="button" aria-label="Close privacy policy" hidden>
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <h2 id="privacyTitle">Privacy policy</h2>
+      <p class="policy-intro">Same vibe as the AramGPT Discord bot, adapted for the website.</p>
+
+      <div class="policy">
+        <h3>No data collection by the creator</h3>
+        <p>The site owner (AramCZ) does not collect, store, or sell any account data. There are no accounts, sign-ins, or subscriptions.</p>
+
+        <h3>What the site does with your messages</h3>
+        <p>AramGPT only processes messages you send in a chat. Your current conversation is sent to this site's server to generate a reply.</p>
+
+        <h3>Where data is stored</h3>
+        <p>Your chat history is stored only in your own browser using <code>localStorage</code>. It never leaves your device unless you send a message. Clearing site data or using <strong>Settings → Clear all chats</strong> deletes it.</p>
+
+        <h3>What is shared</h3>
+        <p>To answer your message, your prompt and the recent conversation are sent through this site's server to Groq and processed by its LLM API. Groq processes this data under its own terms: <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener noreferrer">Groq Privacy Policy</a>. Ordinary hosting logs may include technical request details such as your IP address.</p>
+        <p>No data is sold or shared with any other third party.</p>
+
+        <h3>Retention</h3>
+        <p>Chats stay in your browser until you delete them or clear site data. The server does not keep chat history; it only forwards the current request to Groq.</p>
+
+        <h3>Your data &amp; you</h3>
+        <p>AramGPT does not intentionally collect personal information as defined by GDPR/CCPA. Do not send sensitive personal data to the bot.</p>
+
+        <h3>Children</h3>
+        <p>AramGPT is not intended for use by children under 13.</p>
+
+        <h3>Changes</h3>
+        <p>This policy may be updated; continued use after changes constitutes acceptance.</p>
+      </div>
+
+      <div class="modal-foot">
+        <button class="primary-btn" id="privacyAccept" type="button">I agree, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
 </body>
 
 </html>
