@@ -9,7 +9,8 @@ A free, ChatGPT-style web chat for [AramGPT](discord.html), powered by the [Groq
 - Model picker in the composer: **Automatic**, **gpt-oss-120b**, **gpt-oss-20b**, **qwen3.8-27b**
 - The AramGPT Discord system prompt, applied server-side, with the Arch + Cinnamon tweak
 - Black background with a red theme, responsive on mobile
-- Markdown replies with code blocks and copy buttons
+- Copy any message, or edit one of your messages to regenerate the reply from that point
+- Markdown replies with fenced code blocks, language labels, and copy buttons — including code that is still streaming
 - First-visit privacy policy gate, plus **/aiprivacypolicy** and a **Privacy policy** button in Settings
 - Chat commands: type **/** for the command list; **/clearmemory** clears only the current chat, **/aiprivacypolicy** opens the policy
 - Empty sends reply with the Discord bot's **"Give me something to answer!"** line, without calling Groq
@@ -79,7 +80,7 @@ This needs a server, so plain GitHub Pages will not work anymore. Deploy the fol
 - `server.py` — static server + streaming Groq proxy (reads `.env`)
 - `system-prompt.txt` — copy of the Discord bot's system prompt with the Cinnamon tweak
 - `index.html`, `styles.css`, `app.js` — the chat UI
-- `discord.html`, `discord.css` — the AramGPT-Discord landing page, including the Public Servers section
+- `discord.html`, `discord.css` — the AramGPT-Discord landing page (blue theme with red AramGPT accents), including the Public Servers section
 - `.env.example`, `.gitignore`, `favicon.svg` (new AramGPT icon, used in the tab and throughout the UI)
 
 Made by [AramCZ](https://github.com/AramCZdev).

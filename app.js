@@ -101,6 +101,8 @@
   let privacyReturnFocus = null;
   let commandMatches = [];
   let commandIndex = 0;
+  let discordAdVisible = false;
+  let discordAdDismissed = false;
 
   // ---------- storage ----------
 
@@ -146,6 +148,13 @@
 
     const blocks = [];
     let work = text.replace(/```([\w+#.-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const i = blocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') }) - 1;
+      return '\n\u0000CODE' + i + '\u0000\n';
+    });
+
+    // While a reply is streaming, the closing fence may not have arrived yet.
+    // Treat the unfinished block as code immediately instead of showing raw ```.
+    work = work.replace(/```([\w+#.-]*)\n?([\s\S]*)$/g, (_, lang, code) => {
       const i = blocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') }) - 1;
       return '\n\u0000CODE' + i + '\u0000\n';
     });
@@ -282,6 +291,7 @@
       toast('Let the current reply finish first.');
       return;
     }
+    discordAdVisible = false;
     activeId = id;
     writeStore(KEYS.active, id);
     updateHeader();
@@ -295,6 +305,7 @@
       toast('Let the current reply finish first.');
       return;
     }
+    discordAdVisible = false;
     activeId = null;
     writeStore(KEYS.active, '');
     updateHeader();
@@ -409,6 +420,95 @@
     return empty;
   }
 
+  function beginEditMessage(index, body) {
+    if (generating) {
+      toast('Wait for the current reply to finish.');
+      return;
+    }
+
+    const chat = getActiveChat();
+    const message = chat && chat.messages[index];
+    if (!message || message.role !== 'user') return;
+
+    const form = document.createElement('form');
+    form.className = 'message-edit';
+
+    const textarea = document.createElement('textarea');
+    textarea.className = 'message-edit-input';
+    textarea.rows = 2;
+    textarea.value = message.content;
+    textarea.setAttribute('aria-label', 'Edit your message');
+
+    const controls = document.createElement('div');
+    controls.className = 'message-edit-actions';
+    controls.innerHTML =
+      '<button class="ghost-btn" type="button" data-act="cancel-edit">Cancel</button>' +
+      '<button class="primary-btn" type="submit">Save &amp; regenerate</button>';
+
+    form.append(textarea, controls);
+    body.replaceChildren(form);
+    body.classList.add('editing');
+    if (body.parentElement) body.parentElement.classList.add('editing');
+    const oldActions = body.parentElement && body.parentElement.querySelector('.msg-actions');
+    if (oldActions) oldActions.remove();
+
+    const autoGrowEdit = () => {
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 300) + 'px';
+    };
+    autoGrowEdit();
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+    textarea.addEventListener('input', autoGrowEdit);
+    textarea.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        renderThread(false);
+      } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    controls.querySelector('[data-act="cancel-edit"]').addEventListener('click', () => renderThread(false));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const text = textarea.value.trim();
+      if (!text) {
+        toast('Give me something to answer!');
+        textarea.focus();
+        return;
+      }
+      saveEditedMessage(index, message, text);
+    });
+  }
+
+  function saveEditedMessage(index, message, text) {
+    if (generating) {
+      toast('Wait for the current reply to finish.');
+      return;
+    }
+
+    const chat = getActiveChat();
+    if (!chat) return;
+
+    const oldText = message.content;
+    const wasFirstUserMessage = chat.messages.slice(0, index).every((item) => item.role !== 'user');
+    message.content = text;
+    chat.messages = chat.messages.slice(0, index + 1);
+    if (wasFirstUserMessage && chat.title === makeTitle(oldText)) {
+      chat.title = makeTitle(text);
+    }
+    chat.updatedAt = Date.now();
+    saveChats();
+
+    updateHeader();
+    renderChatList();
+    renderThread();
+    runCompletion(chat);
+  }
+
   function buildMessage(message, index, total) {
     const wrap = document.createElement('div');
     wrap.className = 'message ' + message.role;
@@ -427,25 +527,46 @@
       avatar.className = 'msg-avatar';
       avatar.innerHTML = LOGO;
       wrap.appendChild(avatar);
-
-      const actions = document.createElement('div');
-      actions.className = 'msg-actions';
-      actions.innerHTML =
-        '<button class="msg-action" type="button" data-act="copy">' + ICONS.copy + ' Copy</button>' +
-        (index === total - 1 && index > 0
-          ? '<button class="msg-action" type="button" data-act="retry">' + ICONS.redo + ' Regenerate</button>'
-          : '');
-      actions.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(message.content));
-      const retry = actions.querySelector('[data-act="retry"]');
-      if (retry) retry.addEventListener('click', () => regenerate());
-      body.appendChild(actions);
     }
 
-    wrap.appendChild(body);
+    const actions = document.createElement('div');
+    actions.className = 'msg-actions';
+    actions.innerHTML =
+      '<button class="msg-action" type="button" data-act="copy">' + ICONS.copy + ' Copy</button>' +
+      (message.role === 'user'
+        ? '<button class="msg-action" type="button" data-act="edit">' + ICONS.pencil + ' Edit</button>'
+        : (index === total - 1 && index > 0
+          ? '<button class="msg-action" type="button" data-act="retry">' + ICONS.redo + ' Regenerate</button>'
+          : ''));
+    actions.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(message.content));
+    const edit = actions.querySelector('[data-act="edit"]');
+    if (edit) edit.addEventListener('click', () => beginEditMessage(index, body));
+    const retry = actions.querySelector('[data-act="retry"]');
+    if (retry) retry.addEventListener('click', () => regenerate());
+
+    const column = document.createElement('div');
+    column.className = 'message-col';
+    column.append(body, actions);
+    wrap.appendChild(column);
     if (generating && message.role === 'assistant' && index === total - 1) {
       md.dataset.stream = '1';
     }
     return wrap;
+  }
+
+  function buildDiscordAd() {
+    const ad = document.createElement('aside');
+    ad.className = 'chat-ad';
+    ad.setAttribute('aria-label', 'AramGPT-Discord advertisement');
+    ad.innerHTML =
+      '<span class="chat-ad-icon"><img src="favicon.svg?v=3" alt=""></span>' +
+      '<span class="chat-ad-copy">' +
+      '<strong>AramGPT-Discord</strong>' +
+      '<small>The original chaotic AI bot for your Discord server.</small>' +
+      '</span>' +
+      '<a class="chat-ad-link" href="discord.html">View site</a>' +
+      '<button class="chat-ad-close" type="button" data-act="dismiss-ad" aria-label="Dismiss ad">&times;</button>';
+    return ad;
   }
 
   function renderThread(stickToBottom) {
@@ -454,6 +575,10 @@
     if (!chat || !chat.messages.length) {
       ui.threadInner.appendChild(buildEmptyState());
       return;
+    }
+
+    if (discordAdVisible && !discordAdDismissed) {
+      ui.threadInner.appendChild(buildDiscordAd());
     }
 
     const total = chat.messages.length;
@@ -763,6 +888,11 @@
     toast('All chats cleared');
   }
 
+  function maybeShowDiscordAd() {
+    if (discordAdDismissed) return;
+    discordAdVisible = Math.random() < 0.3;
+  }
+
   function replyEmpty() {
     let chat = getActiveChat();
     if (!chat) chat = createChat();
@@ -926,10 +1056,14 @@
 
   ui.composer.addEventListener('submit', (event) => {
     event.preventDefault();
+    if (generating) {
+      if (event.submitter === ui.sendBtn) stopGeneration();
+      return;
+    }
+
     const text = ui.input.value.trim();
     if (!text) {
-      if (generating) stopGeneration();
-      else replyEmpty();
+      replyEmpty();
       return;
     }
 
@@ -938,15 +1072,11 @@
     hideCommandMenu();
 
     if (isCommand(text)) {
-      if (generating) stopGeneration();
       handleCommand(text);
       return;
     }
 
-    if (generating) {
-      stopGeneration();
-      return;
-    }
+    maybeShowDiscordAd();
     sendMessage(text);
   });
 
@@ -974,6 +1104,7 @@
       return;
     }
     if (event.key !== 'Enter' || event.isComposing) return;
+    if (generating) return;
     if (menuOpen && !event.shiftKey) {
       event.preventDefault();
       chooseCommand(commandIndex, true);
@@ -1055,6 +1186,13 @@
   });
 
   ui.threadInner.addEventListener('click', (event) => {
+    const dismiss = event.target.closest('[data-act="dismiss-ad"]');
+    if (dismiss) {
+      discordAdDismissed = true;
+      discordAdVisible = false;
+      renderThread(false);
+      return;
+    }
     const button = event.target.closest('.copy-code');
     if (button) copyText(button.dataset.code || '');
   });
