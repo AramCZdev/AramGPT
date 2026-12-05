@@ -351,34 +351,47 @@ svg {
 .suggestion:hover { background: var(--surface-2); border-color: rgba(239, 59, 79, .45); transform: translateY(-1px); }
 .suggestion span { display: block; color: var(--accent-bright); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; margin-bottom: 4px; font-weight: 600; }
 
-.chat-ad {
+.promo-slot:empty { display: none; }
+.promo-card {
   display: flex;
   align-items: center;
   gap: 13px;
   width: 100%;
-  margin: 0 0 24px;
-  padding: 14px 46px 14px 15px;
+  margin: 0 0 10px;
+  padding: 13px 44px 13px 14px;
   position: relative;
-  border: 1px solid rgba(239, 59, 79, .38);
+  border: 1px solid rgba(239, 59, 79, .34);
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(239, 59, 79, .14), rgba(239, 59, 79, .03));
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  background: linear-gradient(135deg, rgba(239, 59, 79, .13), rgba(239, 59, 79, .03));
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .42);
 }
-.chat-ad-icon {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: rgba(0, 0, 0, .45);
-  border: 1px solid rgba(239, 59, 79, .28);
+.promo-card.promo-app {
+  border-color: rgba(88, 101, 242, .42);
+  background: linear-gradient(135deg, rgba(88, 101, 242, .18), rgba(88, 101, 242, .04));
 }
-.chat-ad-icon img { width: 22px; height: 22px; display: block; }
-.chat-ad-copy { flex: 1; min-width: 0; }
-.chat-ad-copy strong { display: block; color: #fff; font-size: 13.5px; }
-.chat-ad-copy small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-.chat-ad-link {
+.promo-icon {
+  width: 40px; height: 40px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .42);
+  border: 1px solid rgba(239, 59, 79, .25);
+}
+.promo-card.promo-app .promo-icon { border-color: rgba(88, 101, 242, .35); }
+.promo-icon img { width: 23px; height: 23px; display: block; }
+.promo-copy { flex: 1; min-width: 0; }
+.promo-label {
+  display: inline-block;
+  margin-bottom: 3px;
+  color: #ffb9c1;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.promo-card.promo-app .promo-label { color: #b8c2ff; }
+.promo-copy strong { display: block; color: #fff; font-size: 13.5px; line-height: 1.25; }
+.promo-copy small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; line-height: 1.45; }
+.promo-link {
   flex: none;
   color: #fff;
   background: var(--accent);
@@ -386,22 +399,18 @@ svg {
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 650;
+  text-decoration: none;
 }
-.chat-ad-link:hover { background: var(--accent-bright); text-decoration: none; }
-.chat-ad-close {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted-2);
-  font-size: 20px;
-  line-height: 1;
+.promo-card.promo-app .promo-link { background: #5865f2; }
+.promo-link:hover { background: var(--accent-bright); text-decoration: none; }
+.promo-card.promo-app .promo-link:hover { background: #7280ff; }
+.promo-close {
+  position: absolute; top: 8px; right: 10px;
+  width: 24px; height: 24px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted-2);
+  font-size: 20px; line-height: 1; cursor: pointer;
 }
-.chat-ad-close:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.promo-close:hover { background: rgba(255,255,255,.07); color: #fff; }
 
 /* ---------- Messages ---------- */
 
@@ -744,6 +753,23 @@ body.gated { overflow: hidden; }
 }
 .setting-field select:focus { border-color: rgba(239, 59, 79, .65); }
 .setting-field small { display: block; margin-top: 6px; color: var(--muted-2); font-size: 11px; }
+.setting-field input[type="text"] {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0b0b0b;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.setting-field input[type="text"]:focus { border-color: rgba(239, 59, 79, .65); box-shadow: 0 0 0 3px rgba(239,59,79,.1); }
+.prompt-field { margin: 0; }
+.confirm-card { width: min(100%, 460px); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.danger-btn { background: #d53a4a; }
+.danger-btn:hover { background: #ee4a5b; }
 
 .setting-toggle {
   display: flex; align-items: center; gap: 14px;
@@ -874,6 +900,6 @@ body.gated { overflow: hidden; }
   .modal-foot { flex-direction: column-reverse; align-items: stretch; }
   .modal-foot .primary-btn { width: 100%; }
   .settings-actions { flex-direction: column; }
-  .chat-ad { gap: 10px; padding-right: 38px; }
-  .chat-ad-link { padding: 7px 9px; font-size: 11px; }
+  .promo-card { gap: 10px; padding: 12px 38px 12px 12px; align-items: flex-start; flex-wrap: wrap; }
+  .promo-link { margin-left: 50px; }
 }

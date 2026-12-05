@@ -80,6 +80,21 @@
     privacyOverlay: $('privacyOverlay'),
     privacyAccept: $('privacyAccept'),
     privacyClose: $('privacyClose'),
+    promoSlot: $('promoSlot'),
+    confirmModal: $('confirmModal'),
+    confirmTitle: $('confirmTitle'),
+    confirmMessage: $('confirmMessage'),
+    confirmClose: $('confirmClose'),
+    confirmCancel: $('confirmCancel'),
+    confirmOk: $('confirmOk'),
+    promptModal: $('promptModal'),
+    promptTitle: $('promptTitle'),
+    promptMessage: $('promptMessage'),
+    promptLabel: $('promptLabel'),
+    promptInput: $('promptInput'),
+    promptClose: $('promptClose'),
+    promptCancel: $('promptCancel'),
+    promptOk: $('promptOk'),
     app: $('app'),
     toast: $('toast')
   };
@@ -101,8 +116,10 @@
   let privacyReturnFocus = null;
   let commandMatches = [];
   let commandIndex = 0;
-  let discordAdVisible = false;
-  let discordAdDismissed = false;
+  let promo = null;
+  let promoDismissed = false;
+  let confirmResolver = null;
+  let promptResolver = null;
 
   // ---------- storage ----------
 
@@ -291,12 +308,13 @@
       toast('Let the current reply finish first.');
       return;
     }
-    discordAdVisible = false;
+    promo = null;
     activeId = id;
     writeStore(KEYS.active, id);
     updateHeader();
     renderChatList();
     renderThread();
+    renderPromo();
     closeSidebar();
   }
 
@@ -305,12 +323,13 @@
       toast('Let the current reply finish first.');
       return;
     }
-    discordAdVisible = false;
+    promo = null;
     activeId = null;
     writeStore(KEYS.active, '');
     updateHeader();
     renderChatList();
     renderThread();
+    renderPromo();
     ui.input.focus();
     closeSidebar();
   }
@@ -371,8 +390,14 @@
       actions.innerHTML =
         '<button class="chat-action" type="button" data-act="rename" title="Rename">' + ICONS.pencil + '</button>' +
         '<button class="chat-action delete" type="button" data-act="delete" title="Delete">' + ICONS.trash + '</button>';
-      actions.querySelector('[data-act="rename"]').addEventListener('click', () => {
-        const name = window.prompt('Rename chat', chat.title);
+      actions.querySelector('[data-act="rename"]').addEventListener('click', async () => {
+        const name = await askPrompt({
+          title: 'Rename chat',
+          message: 'Give this chat a new name.',
+          label: 'Chat name',
+          value: chat.title,
+          ok: 'Save'
+        });
         if (name && name.trim()) {
           chat.title = name.trim().slice(0, 80);
           chat.updatedAt = Date.now();
@@ -381,15 +406,25 @@
           renderChatList();
         }
       });
-      actions.querySelector('[data-act="delete"]').addEventListener('click', () => {
-        if (!window.confirm('Delete this chat? This cannot be undone.')) return;
+      actions.querySelector('[data-act="delete"]').addEventListener('click', async () => {
+        const ok = await askConfirm({
+          title: 'Delete chat?',
+          message: 'This deletes only this chat. It cannot be undone.',
+          ok: 'Delete chat',
+          danger: true
+        });
+        if (!ok) return;
         chats = chats.filter((c) => c.id !== chat.id);
-        if (activeId === chat.id) activeId = null;
+        if (activeId === chat.id) {
+          activeId = null;
+          promo = null;
+        }
         saveChats();
         writeStore(KEYS.active, activeId || '');
         updateHeader();
         renderChatList();
         renderThread();
+        renderPromo();
       });
 
       row.append(title, actions);
@@ -554,31 +589,12 @@
     return wrap;
   }
 
-  function buildDiscordAd() {
-    const ad = document.createElement('aside');
-    ad.className = 'chat-ad';
-    ad.setAttribute('aria-label', 'AramGPT-Discord advertisement');
-    ad.innerHTML =
-      '<span class="chat-ad-icon"><img src="favicon.svg?v=3" alt=""></span>' +
-      '<span class="chat-ad-copy">' +
-      '<strong>AramGPT-Discord</strong>' +
-      '<small>The original chaotic AI bot for your Discord server.</small>' +
-      '</span>' +
-      '<a class="chat-ad-link" href="discord.html">View site</a>' +
-      '<button class="chat-ad-close" type="button" data-act="dismiss-ad" aria-label="Dismiss ad">&times;</button>';
-    return ad;
-  }
-
   function renderThread(stickToBottom) {
     ui.threadInner.replaceChildren();
     const chat = getActiveChat();
     if (!chat || !chat.messages.length) {
       ui.threadInner.appendChild(buildEmptyState());
       return;
-    }
-
-    if (discordAdVisible && !discordAdDismissed) {
-      ui.threadInner.appendChild(buildDiscordAd());
     }
 
     const total = chat.messages.length;
@@ -875,22 +891,79 @@
     toast('Chats exported');
   }
 
-  function clearAllChats() {
-    if (!window.confirm('Delete every chat? This cannot be undone.')) return;
+  async function clearAllChats() {
+    const ok = await askConfirm({
+      title: 'Clear all chats?',
+      message: 'This deletes every chat saved in this browser. It cannot be undone.',
+      ok: 'Clear all chats',
+      danger: true
+    });
+    if (!ok) return;
     chats = [];
     activeId = null;
+    promo = null;
     removeStore(KEYS.active);
     saveChats();
     updateHeader();
     renderChatList();
     renderThread();
+    renderPromo();
     closeSettings();
     toast('All chats cleared');
   }
 
-  function maybeShowDiscordAd() {
-    if (discordAdDismissed) return;
-    discordAdVisible = Math.random() < 0.3;
+  function isElectron() {
+    const ua = (navigator.userAgent || '').toLowerCase();
+    return !!(window.AramGPTDesktop || window.process?.versions?.electron || ua.includes('electron'));
+  }
+
+  function maybeShowPromo() {
+    if (promoDismissed || promo || Math.random() > 0.3) return;
+    const app = {
+      kind: 'app',
+      label: 'AramGPT app',
+      icon: 'favicon.svg?v=2',
+      title: 'Get the AramGPT desktop app',
+      text: 'A cleaner desktop experience for AramGPT, without keeping a browser tab open.',
+      href: 'https://github.com/The-AramGPT-Foundation/AramGPT-App',
+      cta: 'Get app'
+    };
+    const discord = {
+      kind: 'discord',
+      label: 'AramGPT Discord',
+      icon: 'favicon.svg?v=2',
+      title: 'Try AramGPT on Discord',
+      text: 'The original chaotic AI bot for your Discord server.',
+      href: 'discord.html',
+      cta: 'View site'
+    };
+
+    if (isElectron()) {
+      promo = discord;
+    } else {
+      promo = Math.random() < 0.5 ? app : discord;
+    }
+    renderPromo();
+  }
+
+  function renderPromo() {
+    if (!ui.promoSlot) return;
+    ui.promoSlot.replaceChildren();
+    if (!promo || promoDismissed) return;
+
+    const ad = document.createElement('aside');
+    ad.className = 'promo-card promo-' + promo.kind;
+    ad.setAttribute('aria-label', promo.label + ' promotion');
+    ad.innerHTML =
+      '<span class="promo-icon"><img src="' + escapeHtml(promo.icon) + '" alt=""></span>' +
+      '<span class="promo-copy">' +
+        '<span class="promo-label">' + escapeHtml(promo.label) + '</span>' +
+        '<strong>' + escapeHtml(promo.title) + '</strong>' +
+        '<small>' + escapeHtml(promo.text) + '</small>' +
+      '</span>' +
+      '<a class="promo-link" href="' + escapeHtml(promo.href) + '"' + (promo.href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + escapeHtml(promo.cta) + '</a>' +
+      '<button class="promo-close" type="button" data-act="dismiss-promo" aria-label="Dismiss promotion">&times;</button>';
+    ui.promoSlot.appendChild(ad);
   }
 
   function replyEmpty() {
@@ -911,6 +984,46 @@
     ui.commandMenu.innerHTML = '';
     commandMatches = [];
     commandIndex = 0;
+  }
+
+  function openConfirmModal() { ui.confirmModal.hidden = false; }
+  function closeConfirmModal(result) {
+    if (ui.confirmModal.hidden) return;
+    ui.confirmModal.hidden = true;
+    const resolve = confirmResolver;
+    confirmResolver = null;
+    if (resolve) resolve(result);
+  }
+  function askConfirm({ title, message, ok = 'Delete', cancel = 'Cancel', danger = false }) {
+    ui.confirmTitle.textContent = title;
+    ui.confirmMessage.textContent = message;
+    ui.confirmOk.textContent = ok;
+    ui.confirmCancel.textContent = cancel;
+    ui.confirmOk.classList.toggle('danger-btn', !!danger);
+    openConfirmModal();
+    ui.confirmOk.focus();
+    return new Promise((resolve) => { confirmResolver = resolve; });
+  }
+
+  function openPromptModal() { ui.promptModal.hidden = false; }
+  function closePromptModal(result) {
+    if (ui.promptModal.hidden) return;
+    ui.promptModal.hidden = true;
+    const resolve = promptResolver;
+    promptResolver = null;
+    if (resolve) resolve(result);
+  }
+  function askPrompt({ title, message, label, value = '', ok = 'Save', cancel = 'Cancel' }) {
+    ui.promptTitle.textContent = title;
+    ui.promptMessage.textContent = message || '';
+    ui.promptLabel.textContent = label || 'Name';
+    ui.promptInput.value = value;
+    ui.promptOk.textContent = ok;
+    ui.promptCancel.textContent = cancel;
+    openPromptModal();
+    ui.promptInput.focus();
+    ui.promptInput.select();
+    return new Promise((resolve) => { promptResolver = resolve; });
   }
 
   function getCommandQuery() {
@@ -1076,7 +1189,7 @@
       return;
     }
 
-    maybeShowDiscordAd();
+    maybeShowPromo();
     sendMessage(text);
   });
 
@@ -1185,16 +1298,38 @@
     });
   });
 
-  ui.threadInner.addEventListener('click', (event) => {
-    const dismiss = event.target.closest('[data-act="dismiss-ad"]');
-    if (dismiss) {
-      discordAdDismissed = true;
-      discordAdVisible = false;
-      renderThread(false);
-      return;
+  ui.confirmClose.addEventListener('click', () => closeConfirmModal(false));
+  ui.confirmCancel.addEventListener('click', () => closeConfirmModal(false));
+  ui.confirmOk.addEventListener('click', () => closeConfirmModal(true));
+  ui.confirmModal.querySelectorAll('[data-close="confirm"]').forEach((el) => {
+    el.addEventListener('click', () => closeConfirmModal(false));
+  });
+
+  ui.promptClose.addEventListener('click', () => closePromptModal(null));
+  ui.promptCancel.addEventListener('click', () => closePromptModal(null));
+  ui.promptOk.addEventListener('click', () => closePromptModal(ui.promptInput.value));
+  ui.promptInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      closePromptModal(ui.promptInput.value);
     }
+  });
+  ui.promptModal.querySelectorAll('[data-close="prompt"]').forEach((el) => {
+    el.addEventListener('click', () => closePromptModal(null));
+  });
+
+  ui.threadInner.addEventListener('click', (event) => {
     const button = event.target.closest('.copy-code');
     if (button) copyText(button.dataset.code || '');
+  });
+
+  ui.promoSlot.addEventListener('click', (event) => {
+    const dismiss = event.target.closest('[data-act="dismiss-promo"]');
+    if (dismiss) {
+      promoDismissed = true;
+      promo = null;
+      renderPromo();
+    }
   });
 
   document.addEventListener('keydown', (event) => {
@@ -1203,7 +1338,11 @@
       startNewChat();
     }
     if (event.key === 'Escape') {
-      if (!ui.privacyOverlay.hidden) {
+      if (!ui.promptModal.hidden) {
+        closePromptModal(null);
+      } else if (!ui.confirmModal.hidden) {
+        closeConfirmModal(false);
+      } else if (!ui.privacyOverlay.hidden) {
         if (privacyMode === 'view') closePrivacy();
       } else if (!ui.settingsModal.hidden) {
         closeSettings();

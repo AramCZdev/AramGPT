@@ -83,5 +83,5 @@ This needs a server, so plain GitHub Pages will not work anymore. Deploy the fol
 - `discord.html`, `discord.css` — the AramGPT-Discord landing page (blue theme with red AramGPT accents), including the Public Servers section
 - `.env.example`, `.gitignore`, `favicon.svg` (new AramGPT icon, used in the tab and throughout the UI)
 
-Made by [AramCZ](https://github.com/AramCZdev).
+Made by [AramCZ](https://github.com/The-AramGPT-Foundation).
 
