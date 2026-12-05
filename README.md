@@ -81,7 +81,7 @@ This needs a server, so plain GitHub Pages will not work anymore. Deploy the fol
 - `system-prompt.txt` — copy of the Discord bot's system prompt with the Cinnamon tweak
 - `index.html`, `styles.css`, `app.js` — the chat UI
 - `discord.html`, `discord.css` — the AramGPT-Discord landing page (blue theme with red AramGPT accents), including the Public Servers section
-- `.env.example`, `.gitignore`, `favicon.svg` (new AramGPT icon, used in the tab and throughout the UI)
+- `.env.example`, `.gitignore`, `favicon.ico` (new AramGPT icon, used in the tab and throughout the UI)
 
 Made by [AramCZ](https://github.com/The-AramGPT-Foundation).
 

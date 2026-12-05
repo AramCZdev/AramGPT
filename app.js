@@ -44,7 +44,7 @@
     trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6"/></svg>'
   };
 
-  const LOGO = '<img src="favicon.svg" alt="">';
+  const LOGO = '<img src="favicon.ico" alt="">';
 
   const $ = (id) => document.getElementById(id);
   const ui = {
@@ -922,7 +922,7 @@
     const app = {
       kind: 'app',
       label: 'AramGPT app',
-      icon: 'favicon.svg?v=2',
+      icon: 'favicon.ico?v=1',
       title: 'Get the AramGPT desktop app',
       text: 'A cleaner desktop experience for AramGPT, without keeping a browser tab open.',
       href: 'https://github.com/The-AramGPT-Foundation/AramGPT-App',
@@ -931,7 +931,7 @@
     const discord = {
       kind: 'discord',
       label: 'AramGPT Discord',
-      icon: 'favicon.svg?v=2',
+      icon: 'favicon.ico?v=1',
       title: 'Try AramGPT on Discord',
       text: 'The original chaotic AI bot for your Discord server.',
       href: 'discord.html',
